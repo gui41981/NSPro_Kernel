@@ -463,7 +463,9 @@ struct cfg80211_bss *rtw_cfg80211_inform_bss(_adapter *padapter, struct wlan_net
 
 	pwlanhdr = (struct rtw_ieee80211_hdr *)pbuf;
 	pwlanhdr->frame_ctl = 0;
-	SetSeqNum(pwlanhdr, 0/*pmlmeext->mgnt_seq*/);
+	/* seq_ctl is inside a packed header; write its two wire bytes directly. */
+	pbuf[offsetof(struct rtw_ieee80211_hdr, seq_ctl)] = 0;
+	pbuf[offsetof(struct rtw_ieee80211_hdr, seq_ctl) + 1] = 0;
 	/* pmlmeext->mgnt_seq++; */
 
 	if (pnetwork->network.Reserved[0] == BSS_TYPE_BCN) { /* WIFI_BEACON */
